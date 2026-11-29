@@ -21,9 +21,20 @@ export type BenefitItem = {
   highlightCaption: string;
 };
 
+export type ContactMode = "mailto" | "mock" | "live";
+
+function resolveContactMode(value?: string): ContactMode {
+  const normalized = value?.trim().toLowerCase();
+  if (normalized === "mock" || normalized === "live" || normalized === "mailto") {
+    return normalized;
+  }
+  return "mailto";
+}
+
 export const CONTACT_CONFIG = {
-  /** Placeholder team email until Dimas/Keishin confirm the Lingua Gmail address. */
-  recipientEmail: "astralic.lingua@gmail.com",
+  /** Override via NEXT_PUBLIC_CONTACT_EMAIL once Keishin confirms the official Lingua Gmail. */
+  recipientEmail:
+    process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || "astralic.lingua@gmail.com",
   defaultSubject: "[Astralic Lingua] Service Inquiry",
   phonePlaceholder: "+62 812-3456-7890 (Placeholder)",
   addressPlaceholder: "Telkom University Purwokerto, Central Java",
@@ -31,7 +42,7 @@ export const CONTACT_CONFIG = {
    * "mailto" is the primary demo path per Gantt Sacrifice #1.
    * Switch to "mock" to test async POST UX locally, or "live" when /api/contact is ready.
    */
-  mode: (process.env.NEXT_PUBLIC_CONTACT_MODE as "mailto" | "mock" | "live") || "mailto",
+  mode: resolveContactMode(process.env.NEXT_PUBLIC_CONTACT_MODE),
 } as const;
 
 export const SITE_METADATA = {
