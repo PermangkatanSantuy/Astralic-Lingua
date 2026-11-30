@@ -138,21 +138,26 @@ body {
 }
 
 .btn-cta-blue:hover {
-  background: linear-gradient(180deg, #3b93ff 0%, #114fe0 100%);
+  background: linear-gradient(180deg, #1447e6 0%, #193cb8 100%);
 }
 
-.badge-mentor-sushi {
-  background: linear-gradient(180deg, #5d7e32 0%, #b3cf87 100%);
-  border: 1px solid #b3cf87;
+.badge-mentor-blue {
+  background: linear-gradient(180deg, #6aaeff 0%, #155dfc 100%);
   color: #ffffff;
 }
 
-.expertise-facts-card {
-  background:
-    linear-gradient(180deg, rgba(209, 226, 180, 0.88) 0%, rgba(52, 68, 35, 0.88) 100%) padding-box,
-    linear-gradient(180deg, #96bb60 0%, #d1e2b4 100%) border-box;
-  border: 1px solid transparent;
-  backdrop-filter: blur(8px);
+.hero-expertise-ambient {
+  background-color: #fafafa;
+  background-image:
+    radial-gradient(65% 42% at 0% 0%, rgba(250, 175, 0, 0.2) 0%, rgba(250, 175, 0, 0.08) 45%, transparent 78%),
+    radial-gradient(62% 48% at 100% 10%, rgba(81, 162, 255, 0.28) 0%, rgba(81, 162, 255, 0.11) 46%, transparent 80%),
+    radial-gradient(64% 38% at 0% 56%, rgba(81, 162, 255, 0.24) 0%, rgba(81, 162, 255, 0.09) 46%, transparent 78%);
+}
+
+.education-card-bg {
+  background-color: #ffffff;
+  background-image:
+    radial-gradient(68% 62% at 12% 10%, rgba(81, 162, 255, 0.28) 0%, rgba(191, 219, 254, 0.24) 38%, transparent 72%);
 }
 
 @keyframes marquee-left {
