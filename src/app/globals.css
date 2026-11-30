@@ -1,35 +1,109 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f6f7f4;
+  /* Neutral surfaces (UI-1 Foundation) */
+  --background: #f4f4f5;
+  --section-alt: #fafafa;
   --surface: #ffffff;
+  --surface-elevated: #ffffff;
   --surface-tint: #eff5e7;
-  --foreground: #1a1f16;
-  --muted: #5a6354;
-  --border-subtle: #e3e7de;
+
+  /* Typography colors */
+  --foreground: #09090b;
+  --body: #52525c;
+  --muted: #71717b;
+  --inverse: #ffffff;
+
+  /* Borders & dividers */
+  --border-subtle: #e4e4e7;
+  --border-input: #71717b;
+  --border-hover: #52525c;
+
+  /* Brand (UI-1 Foundation + existing Lingua palette) */
+  --primary: #155dfc;
+  --primary-hover: #1447e6;
+  --primary-pressed: #193cb8;
+  --accent: #faaf00;
+  --accent-strong: #e28900;
 
   --brand-green: #75a33c;
   --brand-green-dark: #5e872d;
   --brand-green-soft: #d5e7bd;
   --brand-amber: #f3c86c;
-  --brand-amber-bright: #f59e0b;
-  --brand-blue-cta: #1e73f0;
+  --brand-amber-bright: #faaf00;
+  --brand-blue-cta: #155dfc;
+
+  /* Semantic states */
+  --focus-ring: #155dfc;
+  --error-border: #e7000b;
+  --error-tint: #fef2f2;
+  --error-text: #c10007;
+  --success-tint: #f0fdf4;
+  --success-text: #008236;
+  --success-border: #00a63e;
+  --drawer-overlay: rgb(9 9 11 / 0.48);
+
+  /* Elevation shadows */
+  --shadow-card: 0 1px 3px 0 rgb(9 9 11 / 0.1), 0 1px 2px -1px rgb(9 9 11 / 0.1);
+  --shadow-card-hover: 0 8px 24px -4px rgb(9 9 11 / 0.14), 0 2px 6px -2px rgb(9 9 11 / 0.08);
+  --shadow-navbar-scroll: 0 4px 12px -2px rgb(9 9 11 / 0.08);
 }
 
 @theme inline {
+  /* Surfaces */
   --color-background: var(--background);
+  --color-section-alt: var(--section-alt);
   --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
   --color-surface-tint: var(--surface-tint);
+
+  /* Typography */
   --color-foreground: var(--foreground);
+  --color-body: var(--body);
   --color-muted: var(--muted);
+  --color-inverse: var(--inverse);
+
+  /* Borders */
   --color-border-subtle: var(--border-subtle);
+  --color-border-input: var(--border-input);
+  --color-border-hover: var(--border-hover);
+
+  /* Brand */
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-pressed: var(--primary-pressed);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
   --color-brand-green: var(--brand-green);
   --color-brand-green-dark: var(--brand-green-dark);
   --color-brand-green-soft: var(--brand-green-soft);
   --color-brand-amber: var(--brand-amber);
   --color-brand-amber-bright: var(--brand-amber-bright);
   --color-brand-blue-cta: var(--brand-blue-cta);
-  --font-sans: var(--font-jakarta);
+
+  /* Semantic */
+  --color-focus-ring: var(--focus-ring);
+  --color-error-border: var(--error-border);
+  --color-error-tint: var(--error-tint);
+  --color-error-text: var(--error-text);
+  --color-success-tint: var(--success-tint);
+  --color-success-text: var(--success-text);
+  --color-success-border: var(--success-border);
+  --color-drawer-overlay: var(--drawer-overlay);
+
+  /* Radius scale */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+
+  /* Shadows */
+  --shadow-card: var(--shadow-card);
+  --shadow-card-hover: var(--shadow-card-hover);
+  --shadow-navbar-scroll: var(--shadow-navbar-scroll);
+
+  /* Font stacks */
+  --font-sans: "Satoshi", var(--font-jakarta), "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-jetbrains-mono);
 }
 
