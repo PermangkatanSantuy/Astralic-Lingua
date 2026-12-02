@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useRef, useState, type FormEvent } from "react";
 import {
   CONTACT_CONFIG,
   CONTACT_SECTION_CONTENT,
@@ -30,6 +30,7 @@ type SubmitStatus =
       state: "error";
       message: string;
       fallbackMailtoHref?: string;
+      fallbackDraftText?: string;
     };
 
 const INITIAL_PAYLOAD: ContactFormPayload = {
@@ -64,6 +65,7 @@ export function ContactSection() {
   const [errors, setErrors] = useState<ContactValidationErrors>({});
   const [status, setStatus] = useState<SubmitStatus>({ state: "idle" });
   const [copiedTarget, setCopiedTarget] = useState<"email" | "draft" | null>(null);
+  const isSubmittingRef = useRef(false);
 
   const quickMailtoHref = useMemo(() => buildMailtoHref(), []);
   const isLoading = status.state === "loading";
@@ -80,7 +82,10 @@ export function ContactSection() {
         return next;
       });
     }
-    if (status.state === "error") {
+    if (
+      field !== "companyWebsite" &&
+      (status.state === "error" || status.state === "success")
+    ) {
       setStatus({ state: "idle" });
     }
   };
@@ -105,6 +110,10 @@ export function ContactSection() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    if (isSubmittingRef.current || status.state === "loading") {
+      return;
+    }
 
     const validationErrors = validateContactPayload(payload);
     if (Object.keys(validationErrors).length > 0) {
@@ -136,23 +145,32 @@ export function ContactSection() {
 
     // Optional local UX check mode ("mock").
     if (CONTACT_CONFIG.mode === "mock") {
+      isSubmittingRef.current = true;
       setStatus({ state: "loading" });
-      await new Promise((resolve) => window.setTimeout(resolve, 600));
-      setStatus({
-        state: "success",
-        mode: "mock",
-        message:
-          "Mock submission succeeded. Switch mode to mailto or live for real delivery.",
-      });
+      try {
+        await new Promise((resolve) => window.setTimeout(resolve, 600));
+        setStatus({
+          state: "success",
+          mode: "mock",
+          message:
+            "Mock submission succeeded. Switch mode to mailto or live for real delivery.",
+        });
+      } finally {
+        isSubmittingRef.current = false;
+      }
       return;
     }
 
     // Upside live path ("live"): POST /api/contact with mailto: fallback on server/quota error (R-02).
+    isSubmittingRef.current = true;
     setStatus({ state: "loading" });
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
         body: JSON.stringify(payload),
       });
 
@@ -175,13 +193,29 @@ export function ContactSection() {
         return;
       }
 
-      if (response.status === 400 && data?.fields) {
-        setErrors(data.fields);
+      if (response.status === 400) {
+        const serverFieldErrors =
+          data?.fields && Object.keys(data.fields).length > 0
+            ? data.fields
+            : null;
+        if (serverFieldErrors) {
+          setErrors(serverFieldErrors);
+          setStatus({
+            state: "error",
+            message:
+              data?.message ||
+              "Please check the highlighted fields and try again.",
+          });
+          return;
+        }
+
         setStatus({
           state: "error",
           message:
-            data.message ||
-            "Please check the highlighted fields and try again.",
+            data?.message ||
+            "Please review your inquiry details and try again, or send via your email app.",
+          fallbackMailtoHref: mailtoHref,
+          fallbackDraftText: draftText,
         });
         return;
       }
@@ -193,6 +227,7 @@ export function ContactSection() {
             data?.message ||
             "Too many requests right now. Please wait a moment or send your inquiry via email.",
           fallbackMailtoHref: mailtoHref,
+          fallbackDraftText: draftText,
         });
         return;
       }
@@ -203,6 +238,7 @@ export function ContactSection() {
           data?.message ||
           "We could not deliver your inquiry right now. Please use the direct email option below.",
         fallbackMailtoHref: mailtoHref,
+        fallbackDraftText: draftText,
       });
     } catch {
       setStatus({
@@ -210,7 +246,10 @@ export function ContactSection() {
         message:
           "Network error while sending your inquiry. You can still send it directly via your email app.",
         fallbackMailtoHref: mailtoHref,
+        fallbackDraftText: draftText,
       });
+    } finally {
+      isSubmittingRef.current = false;
     }
   };
 
@@ -296,6 +335,7 @@ export function ContactSection() {
               <form
                 onSubmit={handleSubmit}
                 noValidate
+                aria-busy={isLoading}
                 className="rounded-2xl border border-border-subtle bg-background/70 p-5 sm:p-7"
               >
                 {/* Anti-spam honeypot field (non-negotiable for live upside) */}
@@ -312,6 +352,7 @@ export function ContactSection() {
                     type="text"
                     tabIndex={-1}
                     autoComplete="off"
+                    disabled={isLoading}
                     value={payload.companyWebsite ?? ""}
                     onChange={(e) =>
                       handleFieldChange("companyWebsite", e.target.value)
@@ -345,7 +386,7 @@ export function ContactSection() {
                       onChange={(e) =>
                         handleFieldChange("name", e.target.value)
                       }
-                      className={`mt-1.5 w-full rounded-xl border bg-surface px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted/70 transition focus:outline-none focus:ring-2 ${
+                      className={`mt-1.5 w-full rounded-xl border bg-surface px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted/70 transition focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-65 ${
                         errors.name
                           ? "border-red-500 focus:border-red-600 focus:ring-red-500/20"
                           : "border-border-subtle focus:border-brand-green focus:ring-brand-green/20"
@@ -389,7 +430,7 @@ export function ContactSection() {
                       onChange={(e) =>
                         handleFieldChange("organization", e.target.value)
                       }
-                      className={`mt-1.5 w-full rounded-xl border bg-surface px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted/70 transition focus:outline-none focus:ring-2 ${
+                      className={`mt-1.5 w-full rounded-xl border bg-surface px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted/70 transition focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-65 ${
                         errors.organization
                           ? "border-red-500 focus:border-red-600 focus:ring-red-500/20"
                           : "border-border-subtle focus:border-brand-green focus:ring-brand-green/20"
@@ -433,7 +474,7 @@ export function ContactSection() {
                       onChange={(e) =>
                         handleFieldChange("email", e.target.value)
                       }
-                      className={`mt-1.5 w-full rounded-xl border bg-surface px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted/70 transition focus:outline-none focus:ring-2 ${
+                      className={`mt-1.5 w-full rounded-xl border bg-surface px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted/70 transition focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-65 ${
                         errors.email
                           ? "border-red-500 focus:border-red-600 focus:ring-red-500/20"
                           : "border-border-subtle focus:border-brand-green focus:ring-brand-green/20"
@@ -471,7 +512,7 @@ export function ContactSection() {
                       onChange={(e) =>
                         handleFieldChange("service", e.target.value)
                       }
-                      className={`mt-1.5 w-full rounded-xl border bg-surface px-3.5 py-2.5 text-sm text-foreground transition focus:outline-none focus:ring-2 ${
+                      className={`mt-1.5 w-full rounded-xl border bg-surface px-3.5 py-2.5 text-sm text-foreground transition focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-65 ${
                         errors.service
                           ? "border-red-500 focus:border-red-600 focus:ring-red-500/20"
                           : "border-border-subtle focus:border-brand-green focus:ring-brand-green/20"
@@ -525,7 +566,7 @@ export function ContactSection() {
                     onChange={(e) =>
                       handleFieldChange("message", e.target.value)
                     }
-                    className={`mt-1.5 w-full resize-y rounded-xl border bg-surface px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted/70 transition focus:outline-none focus:ring-2 ${
+                    className={`mt-1.5 w-full resize-y rounded-xl border bg-surface px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted/70 transition focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-65 ${
                       errors.message
                         ? "border-red-500 focus:border-red-600 focus:ring-red-500/20"
                         : "border-border-subtle focus:border-brand-green focus:ring-brand-green/20"
@@ -549,14 +590,29 @@ export function ContactSection() {
                     className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800"
                   >
                     <p className="font-medium">{status.message}</p>
-                    {status.fallbackMailtoHref && (
-                      <div className="mt-2.5">
-                        <a
-                          href={status.fallbackMailtoHref}
-                          className="inline-flex items-center rounded-full bg-red-700 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-red-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
-                        >
-                          Send via Email App Instead
-                        </a>
+                    {(status.fallbackMailtoHref || status.fallbackDraftText) && (
+                      <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                        {status.fallbackMailtoHref && (
+                          <a
+                            href={status.fallbackMailtoHref}
+                            className="inline-flex items-center rounded-full bg-red-700 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-red-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+                          >
+                            Send via Email App Instead
+                          </a>
+                        )}
+                        {status.fallbackDraftText && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleCopyText("draft", status.fallbackDraftText!)
+                            }
+                            className="inline-flex items-center rounded-full border border-red-300 bg-white px-4 py-1.5 text-xs font-semibold text-red-800 transition hover:bg-red-100/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+                          >
+                            {copiedTarget === "draft"
+                              ? "Draft Copied"
+                              : "Copy Pre-filled Draft"}
+                          </button>
+                        )}
                       </div>
                     )}
                   </div>
@@ -604,7 +660,9 @@ export function ContactSection() {
                         onClick={handleReset}
                         className="inline-flex items-center rounded-full px-3 py-1.5 text-xs font-medium text-muted underline-offset-4 hover:text-foreground hover:underline"
                       >
-                        Reset Form
+                        {status.mode === "live"
+                          ? "Send Another Inquiry"
+                          : "Reset Form"}
                       </button>
                     </div>
                   </div>

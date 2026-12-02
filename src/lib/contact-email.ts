@@ -74,7 +74,8 @@ export function buildContactLeadEmail(
   const escapedPhone = escapeHtml(CONTACT_CONFIG.phonePlaceholder);
   const escapedInstagramHandle = escapeHtml(CONTACT_CONFIG.instagramHandle);
   const escapedInstagramUrl = escapeHtml(CONTACT_CONFIG.instagramUrl);
-  const replyMailtoHref = `mailto:${encodeURIComponent(payload.email)}?subject=${encodeURIComponent(
+  const directMailtoHref = `mailto:${payload.email}`;
+  const replyMailtoHref = `mailto:${payload.email}?subject=${encodeURIComponent(
     `Re: ${subject}`
   )}`;
 
@@ -129,7 +130,7 @@ export function buildContactLeadEmail(
                       Reply Email
                     </td>
                     <td style="padding:11px 14px;border-bottom:1px solid #e3e7de;font-size:14px;color:#1a1f16;vertical-align:top;">
-                      <a href="mailto:${encodeURIComponent(payload.email)}" style="color:#1e73f0;text-decoration:none;font-weight:600;">${escapedEmail}</a>
+                      <a href="${escapeHtml(directMailtoHref)}" style="color:#1e73f0;text-decoration:none;font-weight:600;">${escapedEmail}</a>
                     </td>
                   </tr>
                   <tr>
