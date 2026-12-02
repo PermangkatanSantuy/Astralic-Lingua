@@ -57,6 +57,10 @@ export function buildContactLeadEmail(
     payload.message,
     "------------------------------------------------------------",
     "",
+    `${SITE_METADATA.fullBrandName} Official Contacts:`,
+    `Instagram : ${CONTACT_CONFIG.instagramHandle} (${CONTACT_CONFIG.instagramUrl})`,
+    `Phone     : ${CONTACT_CONFIG.phonePlaceholder}`,
+    "",
     "Reply directly to this email to respond to the sender.",
   ];
 
@@ -67,6 +71,9 @@ export function buildContactLeadEmail(
   const escapedTimestamp = escapeHtml(timestamp);
   const escapedMessageHtml = escapeHtml(payload.message).replace(/\n/g, "<br />");
   const escapedBrandName = escapeHtml(SITE_METADATA.fullBrandName);
+  const escapedPhone = escapeHtml(CONTACT_CONFIG.phonePlaceholder);
+  const escapedInstagramHandle = escapeHtml(CONTACT_CONFIG.instagramHandle);
+  const escapedInstagramUrl = escapeHtml(CONTACT_CONFIG.instagramUrl);
   const replyMailtoHref = `mailto:${encodeURIComponent(payload.email)}?subject=${encodeURIComponent(
     `Re: ${subject}`
   )}`;
@@ -167,8 +174,31 @@ export function buildContactLeadEmail(
             </tr>
 
             <tr>
-              <td style="padding:14px 28px;background-color:#f6f7f4;border-top:1px solid #e3e7de;font-size:12px;line-height:1.5;color:#5a6354;">
-                This notification was sent automatically by the ${escapedBrandName} website. Reply directly to this message to reach ${escapedEmail}.
+              <td style="padding:18px 28px;background-color:#f6f7f4;border-top:1px solid #e3e7de;font-size:12px;line-height:1.6;color:#5a6354;">
+                <p style="margin:0 0 8px 0;font-size:12px;font-weight:700;color:#1a1f16;text-transform:uppercase;letter-spacing:0.04em;">
+                  ${escapedBrandName} Official Contacts
+                </p>
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;margin:0 0 12px 0;">
+                  <tr>
+                    <td style="width:92px;padding:2px 0;font-size:12px;font-weight:600;color:#5a6354;vertical-align:top;">
+                      Instagram
+                    </td>
+                    <td style="padding:2px 0;font-size:12px;color:#1a1f16;vertical-align:top;">
+                      <a href="${escapedInstagramUrl}" target="_blank" rel="noopener noreferrer" style="color:#5e872d;text-decoration:underline;font-weight:600;">${escapedInstagramHandle}</a>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="width:92px;padding:2px 0;font-size:12px;font-weight:600;color:#5a6354;vertical-align:top;">
+                      Phone
+                    </td>
+                    <td style="padding:2px 0;font-size:12px;color:#1a1f16;vertical-align:top;">
+                      ${escapedPhone}
+                    </td>
+                  </tr>
+                </table>
+                <p style="margin:0;padding-top:10px;border-top:1px solid #e3e7de;font-size:12px;line-height:1.5;color:#5a6354;">
+                  This notification was sent automatically by the ${escapedBrandName} website. Reply directly to this message to reach ${escapedEmail}.
+                </p>
               </td>
             </tr>
           </table>
