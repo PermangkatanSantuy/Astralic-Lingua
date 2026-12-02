@@ -47,7 +47,7 @@ export const CONTACT_FIELD_LIMITS = {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** Validates contact form fields on the client before mailto/API submission. */
+/** Validates contact form fields shared by client forms and server API validation. */
 export function validateContactPayload(
   payload: ContactFormPayload
 ): ContactValidationErrors {
@@ -74,6 +74,8 @@ export function validateContactPayload(
 
   if (!service) {
     errors.service = "Please choose a service category.";
+  } else if (service.length > CONTACT_FIELD_LIMITS.service) {
+    errors.service = `Service must be ${CONTACT_FIELD_LIMITS.service} characters or fewer.`;
   }
 
   if (!message || message.length < 10) {

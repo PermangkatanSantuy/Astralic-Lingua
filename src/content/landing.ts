@@ -37,6 +37,9 @@ export const CONTACT_CONFIG = {
     process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || "astralic.lingua@gmail.com",
   defaultSubject: "[Astralic Lingua] Service Inquiry",
   phonePlaceholder: "+62 812-3456-7890 (Placeholder)",
+  instagramHandle: "@astralic.tup",
+  instagramUrl:
+    "https://www.instagram.com/astralic.tup?knvt=MW9ncXBxZzY3ZzE5NQ==",
   addressPlaceholder: "Telkom University Purwokerto, Central Java",
   /**
    * "mailto" is the primary demo path per Gantt Sacrifice #1.
