@@ -1,26 +1,105 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f6f7f4;
+  --surface: #ffffff;
+  --surface-tint: #eff5e7;
+  --foreground: #1a1f16;
+  --muted: #5a6354;
+  --border-subtle: #e3e7de;
+
+  --brand-green: #75a33c;
+  --brand-green-dark: #5e872d;
+  --brand-green-soft: #d5e7bd;
+  --brand-amber: #f3c86c;
+  --brand-amber-bright: #f59e0b;
+  --brand-blue-cta: #1e73f0;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-tint: var(--surface-tint);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-muted: var(--muted);
+  --color-border-subtle: var(--border-subtle);
+  --color-brand-green: var(--brand-green);
+  --color-brand-green-dark: var(--brand-green-dark);
+  --color-brand-green-soft: var(--brand-green-soft);
+  --color-brand-amber: var(--brand-amber);
+  --color-brand-amber-bright: var(--brand-amber-bright);
+  --color-brand-blue-cta: var(--brand-blue-cta);
+  --font-sans: var(--font-jakarta);
+  --font-mono: var(--font-jetbrains-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Figma gradient primitives */
+.btn-cta-orange {
+  background:
+    linear-gradient(180deg, #f2c261 0%, #f2dfb8 100%) padding-box,
+    linear-gradient(180deg, #f6d891 0%, #f2c261 100%) border-box;
+  border: 1px solid transparent;
+  color: #5c2808;
+}
+
+.btn-cta-orange:hover {
+  background:
+    linear-gradient(180deg, #edb74c 0%, #efd6a3 100%) padding-box,
+    linear-gradient(180deg, #f6d891 0%, #edb74c 100%) border-box;
+}
+
+.btn-cta-blue {
+  background: linear-gradient(180deg, #51a2ff 0%, #155dfc 100%);
+  color: #ffffff;
+}
+
+.btn-cta-blue:hover {
+  background: linear-gradient(180deg, #3b93ff 0%, #114fe0 100%);
+}
+
+.badge-mentor-sushi {
+  background: linear-gradient(180deg, #5d7e32 0%, #b3cf87 100%);
+  border: 1px solid #b3cf87;
+  color: #ffffff;
+}
+
+.expertise-facts-card {
+  background:
+    linear-gradient(180deg, rgba(209, 226, 180, 0.88) 0%, rgba(52, 68, 35, 0.88) 100%) padding-box,
+    linear-gradient(180deg, #96bb60 0%, #d1e2b4 100%) border-box;
+  border: 1px solid transparent;
+  backdrop-filter: blur(8px);
+}
+
+@keyframes marquee-left {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee-left {
+  animation: marquee-left 24s linear infinite;
+}
+
+.animate-marquee-left:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee-left {
+    animation: none;
+  }
 }
