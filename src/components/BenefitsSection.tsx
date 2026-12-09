@@ -132,10 +132,10 @@ export function BenefitsSection() {
   return (
     <section
       id="benefits"
-      className="benefits-ambient-bg scroll-mt-16 border-b border-border-subtle py-12 sm:py-16"
+      className="benefits-ambient-bg scroll-mt-16 border-b border-border-subtle py-10 sm:py-14 lg:py-16"
     >
       <div className="mx-auto max-w-[1376px] px-5 sm:px-8">
-        <div className="flex flex-col gap-10 lg:gap-12">
+        <div className="flex flex-col gap-4 sm:gap-8 lg:gap-12">
           {/* Centered Your Benefits Pill */}
           <div className="flex justify-center">
             <div className="inline-flex items-center rounded-[40px] border border-[#fffaed] bg-surface px-[21px] py-[13px] drop-shadow-[0px_2px_1.25px_rgba(250,175,0,0.08)]">
@@ -145,10 +145,10 @@ export function BenefitsSection() {
             </div>
           </div>
 
-          {/* Two-column Benefits List & Visual Cards */}
+          {/* Two-column Benefits List & Visual Cards (cards hidden on mobile per Figma 892:2619) */}
           <div className="grid items-center gap-10 lg:grid-cols-12 lg:px-8">
             {/* Left Interactive Benefit List */}
-            <div className="flex flex-col items-start gap-4 lg:col-span-6">
+            <div className="flex flex-col items-center gap-4 lg:col-span-6 lg:items-start">
               {BENEFITS_CONTENT.items.map((item) => {
                 const isActive = item.id === activeId;
                 return (
@@ -157,7 +157,7 @@ export function BenefitsSection() {
                       type="button"
                       onClick={() => setActiveId(item.id)}
                       aria-expanded={isActive}
-                      className={`w-full text-left font-sans text-[28px] font-medium leading-[1.18] tracking-tight transition-colors sm:text-[38px] xl:text-[48px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus-ring ${
+                      className={`w-full text-center font-sans text-[24px] font-medium leading-[1.2] tracking-tight transition-colors sm:text-[36px] lg:text-left xl:text-[48px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-focus-ring ${
                         isActive
                           ? "text-foreground"
                           : "text-muted hover:text-foreground"
@@ -167,7 +167,7 @@ export function BenefitsSection() {
                     </button>
 
                     {isActive && (
-                      <ul className="mt-2.5 list-disc space-y-1 pl-6 text-base leading-[1.5] text-body">
+                      <ul className="mt-1 list-disc space-y-0.5 pl-6 text-left text-[16px] leading-[1.5] text-body lg:mt-2.5 lg:space-y-1">
                         {item.bullets.map((bullet) => (
                           <li key={bullet}>{bullet}</li>
                         ))}
@@ -178,8 +178,8 @@ export function BenefitsSection() {
               })}
             </div>
 
-            {/* Right Visual Card Stack */}
-            <div className="flex w-full flex-col gap-6 lg:col-span-6 lg:items-end">
+            {/* Right Visual Card Stack (desktop only per Figma 892:2619) */}
+            <div className="hidden w-full flex-col gap-6 lg:col-span-6 lg:flex lg:items-end">
               <div className="flex w-full max-w-[520px] flex-col gap-6">
                 {BENEFITS_CONTENT.items.map((item) => {
                   const isActive = item.id === activeId;

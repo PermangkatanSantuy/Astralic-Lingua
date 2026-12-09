@@ -115,7 +115,7 @@ export const EXPERTISE_CONTENT = {
       title: "One-to-One",
       image: "/formats/one-to-one.png",
       tags: ["1 Learner", "English Camp", "English Class"],
-      description: "Your mentor's full attention.",
+      description: "Your mentor's full attention, shaped around your level.",
       featured: true,
     },
     {

@@ -81,10 +81,10 @@ export function ExpertiseSection() {
   return (
     <section
       id="formats"
-      className="scroll-mt-16 border-b border-border-subtle bg-section-alt py-12 sm:py-16"
+      className="scroll-mt-16 border-b border-border-subtle bg-section-alt py-10 sm:py-14 lg:py-16"
     >
-      <div className="mx-auto max-w-[1376px] px-5 sm:px-8">
-        <div className="flex justify-center">
+      <div className="mx-auto max-w-[1376px] sm:px-8">
+        <div className="flex justify-center px-5 sm:px-0">
           <div className="inline-flex items-center rounded-[40px] border border-[#fffaed] bg-surface px-[21px] py-[13px] drop-shadow-[0px_2px_1.25px_rgba(250,175,0,0.08)]">
             <span className="bg-gradient-to-b from-accent to-accent-strong bg-clip-text text-base font-bold text-transparent">
               {EXPERTISE_CONTENT.sectionTitle}
@@ -92,13 +92,13 @@ export function ExpertiseSection() {
           </div>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-5 sm:mt-10 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 sm:px-0 lg:mt-10 lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:pb-0">
           {EXPERTISE_CONTENT.categories.map((category) => {
             const isFeatured = Boolean(category.featured);
             return (
               <article
                 key={category.id}
-                className={`flex flex-col justify-between rounded-[16px] border p-2 shadow-[var(--shadow-card)] transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-card-hover)] ${
+                className={`flex w-[288px] shrink-0 snap-start flex-col justify-between rounded-[16px] border p-2 shadow-[var(--shadow-card)] transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-card-hover)] lg:w-auto ${
                   isFeatured
                     ? "education-card-bg border-border-subtle"
                     : "border-[#d4d4d8] bg-[#e4e4e7]"
