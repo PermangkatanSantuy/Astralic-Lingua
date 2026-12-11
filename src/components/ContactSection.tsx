@@ -1,11 +1,8 @@
 "use client";
 
-import { useMemo, useRef, useState, type FormEvent } from "react";
-import {
-  CONTACT_CONFIG,
-  CONTACT_SECTION_CONTENT,
-  EXPERTISE_CONTENT,
-} from "@/content/landing";
+import Image from "next/image";
+import { useRef, useState, type FormEvent, useMemo } from "react";
+import { CONTACT_CONFIG, EXPERTISE_CONTENT } from "@/content/landing";
 import {
   buildMailtoContent,
   buildMailtoHref,
@@ -57,8 +54,9 @@ function triggerMailtoLink(href: string) {
 }
 
 /**
- * Contact Us section (#contact) implementing BE-MAIL (mailto:-first primary demo path)
- * and FE-1b scaffold, ready to switch between "mailto", "mock", and "live" (/api/contact) modes.
+ * Contact Us section (#contact) sliced from Figma node 892:2389:
+ * centered Contact Us pill, Request Your Free Consultation heading,
+ * left ambient illustration card, and right mailto:-first / live-ready form.
  */
 export function ContactSection() {
   const [payload, setPayload] = useState<ContactFormPayload>(INITIAL_PAYLOAD);
@@ -111,11 +109,15 @@ export function ContactSection() {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (isSubmittingRef.current || status.state === "loading") {
-      return;
-    }
+    const effectivePayload: ContactFormPayload = {
+      ...payload,
+      service: payload.service || "Not sure yet",
+      message:
+        payload.message.trim() ||
+        "Requesting a free online English mentoring consultation.",
+    };
 
-    const validationErrors = validateContactPayload(payload);
+    const validationErrors = validateContactPayload(effectivePayload);
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
       setStatus({
@@ -126,11 +128,10 @@ export function ContactSection() {
     }
 
     setErrors({});
-    const mailtoHref = buildMailtoHref(payload);
-    const mailtoContent = buildMailtoContent(payload);
+    const mailtoHref = buildMailtoHref(effectivePayload);
+    const mailtoContent = buildMailtoContent(effectivePayload);
     const draftText = `To: ${mailtoContent.recipient}\nSubject: ${mailtoContent.subject}\n\n${mailtoContent.body}`;
 
-    // Primary demo path (Sacrifice #1 / BE-MAIL): pre-filled mailto: link.
     if (CONTACT_CONFIG.mode === "mailto") {
       triggerMailtoLink(mailtoHref);
       setStatus({
@@ -187,7 +188,7 @@ export function ContactSection() {
           mode: "live",
           message:
             data.message ||
-            "Thank you! Your inquiry has been sent to the Astralic Lingua team.",
+            "Thank you! Your consultation request has been sent.",
         });
         setPayload(INITIAL_PAYLOAD);
         return;
@@ -254,121 +255,109 @@ export function ContactSection() {
   };
 
   return (
-    <section id="contact" className="scroll-mt-20 py-14 sm:py-20">
-      <div className="w-full px-3 sm:px-5 lg:px-6">
-        <div className="rounded-3xl border border-[#e6eedc] bg-surface px-5 py-8 shadow-sm sm:px-8 sm:py-10 lg:px-14 lg:py-12">
-          <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
-            {/* Left Column: Headline, Direct Mailto CTA, and Contact Info */}
-            <div className="flex flex-col justify-between gap-6 lg:col-span-5">
-              <div>
-                <div className="inline-flex items-center gap-2.5 rounded-[40px] border border-border-subtle bg-background px-3.5 py-1.5 text-xs font-medium">
-                  <span className="font-semibold text-brand-green-dark">
-                    {CONTACT_SECTION_CONTENT.eyebrowLeft}
-                  </span>
-                  <span className="text-border-subtle" aria-hidden="true">
-                    •
-                  </span>
-                  <span className="text-muted">
-                    {CONTACT_SECTION_CONTENT.eyebrowRight}
-                  </span>
-                </div>
+    <section
+      id="contact"
+      className="scroll-mt-16 bg-background px-5 py-12 sm:px-6 sm:py-16"
+    >
+      <div className="mx-auto flex max-w-[1376px] flex-col items-center gap-8">
+        {/* Centered Contact Us Pill */}
+        <div className="inline-flex items-center rounded-[40px] border border-[#fffaed] bg-surface px-[21px] py-[13px] drop-shadow-[0px_2px_1.25px_rgba(250,175,0,0.08)]">
+          <span className="bg-gradient-to-b from-accent to-accent-strong bg-clip-text text-base font-bold text-transparent">
+            Contact Us
+          </span>
+        </div>
 
-                <h2 className="mt-5 text-3xl font-light leading-tight tracking-tight text-foreground sm:text-4xl sm:leading-[1.15]">
-                  <span className="block">
-                    {CONTACT_SECTION_CONTENT.headlineTop}
-                  </span>
-                  <span className="block font-medium text-[#6B9638]">
-                    {CONTACT_SECTION_CONTENT.headlineBottom}
-                  </span>
-                </h2>
+        {/* Heading & Subtitle */}
+        <div className="flex flex-col items-center gap-3 text-center">
+          <h2 className="font-sans text-[32px] font-medium leading-[1.2] text-accent sm:text-[42px] lg:text-[48px] lg:leading-[57.6px]">
+            Request Your Free Consultation
+          </h2>
+          <p className="font-sans text-sm leading-6 text-body sm:text-base">
+            Tell us your level and goal. We&apos;ll reply within 24 hours.
+          </p>
+        </div>
 
-                <p className="mt-4 text-sm leading-relaxed text-muted">
-                  Tell us about your institution, target goals, and timeline.{" "}
-                  {CONTACT_CONFIG.mode === "mailto"
-                    ? "Submitting the form opens a pre-filled email draft straight to our Lingua team."
-                    : "Our Lingua coordinators will review your inquiry and get back to you promptly."}
-                </p>
-              </div>
-
-              {/* Direct Contact & Quick mailto: Card */}
-              <div className="rounded-2xl border border-border-subtle bg-surface-tint/65 p-5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-brand-green-dark">
-                  Direct Email Path
-                </p>
-                <p className="mt-1.5 break-all font-mono text-sm font-medium text-foreground">
-                  {CONTACT_CONFIG.recipientEmail}
-                </p>
-
-                <div className="mt-4 flex flex-wrap gap-2.5">
-                  <a
-                    href={quickMailtoHref}
-                    className="btn-cta-orange inline-flex items-center justify-center rounded-[40px] px-5 py-2.5 text-xs font-semibold shadow-sm transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F2C261]"
-                  >
-                    Open Email App Directly
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleCopyText("email", CONTACT_CONFIG.recipientEmail)
-                    }
-                    className="inline-flex items-center justify-center rounded-[40px] border border-border-subtle bg-surface px-4 py-2.5 text-xs font-semibold text-foreground transition hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
-                  >
-                    {copiedTarget === "email" ? "Email Copied" : "Copy Email"}
-                  </button>
-                </div>
-
-                <dl className="mt-5 space-y-2.5 border-t border-border-subtle/80 pt-4 text-xs text-muted">
-                  <div>
-                    <dt className="font-semibold text-foreground">Location</dt>
-                    <dd>{CONTACT_CONFIG.addressPlaceholder}</dd>
-                  </div>
-                  <div>
-                    <dt className="font-semibold text-foreground">Phone</dt>
-                    <dd>{CONTACT_CONFIG.phonePlaceholder}</dd>
-                  </div>
-                </dl>
-              </div>
+        {/* 2-Column Image + Form */}
+        <div className="grid w-full items-stretch gap-8 lg:grid-cols-12">
+          {/* Left Ambient Illustration Card */}
+          <div className="relative flex min-h-[300px] items-center justify-center overflow-hidden rounded-[16px] border border-white bg-surface shadow-[var(--shadow-card)] sm:min-h-[420px] lg:col-span-6">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                backgroundImage:
+                  "radial-gradient(58% 58% at 88% 12%, rgba(81, 162, 255, 0.26) 0%, transparent 72%), radial-gradient(62% 58% at 14% 88%, rgba(142, 197, 255, 0.28) 0%, transparent 72%)",
+              }}
+            />
+            <div className="relative flex h-[280px] w-[320px] items-center justify-center sm:h-[360px] sm:w-[440px]">
+              <Image
+                src="/contact/envelope.png"
+                alt=""
+                width={320}
+                height={320}
+                className="absolute bottom-2 right-0 w-[190px] rotate-[16.65deg] object-contain sm:w-[260px]"
+              />
+              <Image
+                src="/contact/speech-bubble.png"
+                alt=""
+                width={320}
+                height={320}
+                className="relative z-10 -translate-x-10 -translate-y-10 w-[190px] -rotate-[11.65deg] object-contain sm:-translate-x-14 sm:-translate-y-14 sm:w-[260px]"
+              />
             </div>
+          </div>
 
-            {/* Right Column: Pre-filled Mailto / Live-Ready Inquiry Form */}
-            <div className="lg:col-span-7">
-              <form
-                onSubmit={handleSubmit}
-                noValidate
-                aria-busy={isLoading}
-                className="rounded-2xl border border-border-subtle bg-background/70 p-5 sm:p-7"
+          {/* Right Form */}
+          <div className="flex items-center lg:col-span-6">
+            <form
+              onSubmit={handleSubmit}
+              noValidate
+              className="flex w-full flex-col gap-6 py-2 lg:px-6"
+            >
+              {/* Anti-spam honeypot */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden"
               >
-                {/* Anti-spam honeypot field (non-negotiable for live upside) */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden"
-                >
-                  <label htmlFor="contact-company-website">
-                    Company Website
-                  </label>
-                  <input
-                    id="contact-company-website"
-                    name="companyWebsite"
-                    type="text"
-                    tabIndex={-1}
-                    autoComplete="off"
-                    disabled={isLoading}
-                    value={payload.companyWebsite ?? ""}
-                    onChange={(e) =>
-                      handleFieldChange("companyWebsite", e.target.value)
-                    }
-                  />
-                </div>
+                <label htmlFor="contact-company-website">
+                  Company Website
+                </label>
+                <input
+                  id="contact-company-website"
+                  name="companyWebsite"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={payload.companyWebsite ?? ""}
+                  onChange={(e) =>
+                    handleFieldChange("companyWebsite", e.target.value)
+                  }
+                />
+              </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
-                  {/* Name */}
-                  <div>
-                    <label
-                      htmlFor="contact-name"
-                      className="block text-xs font-semibold text-foreground"
-                    >
-                      Your Name <span className="text-red-600">*</span>
-                    </label>
+              <div className="flex flex-col gap-4">
+                {/* Your Name */}
+                <div className="flex flex-col gap-2">
+                  <label
+                    htmlFor="contact-name"
+                    className="text-sm font-medium text-body"
+                  >
+                    Your Name <span className="text-[#e7000b]">*</span>
+                  </label>
+                  <div
+                    className={`flex items-center gap-2.5 rounded-[8px] border bg-surface px-4 py-3 transition focus-within:ring-2 ${
+                      errors.name
+                        ? "border-error-border focus-within:ring-error-border/20"
+                        : "border-border-input focus-within:border-focus-ring focus-within:ring-focus-ring/25"
+                    }`}
+                  >
+                    <Image
+                      src="/contact/icon-user.svg"
+                      alt=""
+                      width={24}
+                      height={24}
+                      className="size-6 shrink-0"
+                    />
                     <input
                       id="contact-name"
                       name="name"
@@ -376,87 +365,45 @@ export function ContactSection() {
                       required
                       autoComplete="name"
                       maxLength={CONTACT_FIELD_LIMITS.name}
-                      placeholder="e.g. Budi Santoso"
+                      placeholder='e.g. "John Doe"'
                       value={payload.name}
                       disabled={isLoading}
                       aria-invalid={Boolean(errors.name)}
-                      aria-describedby={
-                        errors.name ? "contact-name-error" : undefined
-                      }
                       onChange={(e) =>
                         handleFieldChange("name", e.target.value)
                       }
-                      className={`mt-1.5 w-full rounded-xl border bg-surface px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted/70 transition focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-65 ${
-                        errors.name
-                          ? "border-red-500 focus:border-red-600 focus:ring-red-500/20"
-                          : "border-border-subtle focus:border-brand-green focus:ring-brand-green/20"
-                      }`}
+                      className="w-full bg-transparent text-sm font-medium text-foreground placeholder:text-muted focus:outline-none"
                     />
-                    {errors.name && (
-                      <p
-                        id="contact-name-error"
-                        role="alert"
-                        className="mt-1 text-xs text-red-600"
-                      >
-                        {errors.name}
-                      </p>
-                    )}
                   </div>
-
-                  {/* Organization */}
-                  <div>
-                    <label
-                      htmlFor="contact-organization"
-                      className="block text-xs font-semibold text-foreground"
-                    >
-                      Organization / School{" "}
-                      <span className="font-normal text-muted">(Optional)</span>
-                    </label>
-                    <input
-                      id="contact-organization"
-                      name="organization"
-                      type="text"
-                      autoComplete="organization"
-                      maxLength={CONTACT_FIELD_LIMITS.organization}
-                      placeholder="e.g. SMA Negeri 1 Purwokerto"
-                      value={payload.organization}
-                      disabled={isLoading}
-                      aria-invalid={Boolean(errors.organization)}
-                      aria-describedby={
-                        errors.organization
-                          ? "contact-organization-error"
-                          : undefined
-                      }
-                      onChange={(e) =>
-                        handleFieldChange("organization", e.target.value)
-                      }
-                      className={`mt-1.5 w-full rounded-xl border bg-surface px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted/70 transition focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-65 ${
-                        errors.organization
-                          ? "border-red-500 focus:border-red-600 focus:ring-red-500/20"
-                          : "border-border-subtle focus:border-brand-green focus:ring-brand-green/20"
-                      }`}
-                    />
-                    {errors.organization && (
-                      <p
-                        id="contact-organization-error"
-                        role="alert"
-                        className="mt-1 text-xs text-red-600"
-                      >
-                        {errors.organization}
-                      </p>
-                    )}
-                  </div>
+                  {errors.name && (
+                    <p role="alert" className="text-xs font-medium text-error-text">
+                      {errors.name}
+                    </p>
+                  )}
                 </div>
 
-                <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                  {/* Email */}
-                  <div>
-                    <label
-                      htmlFor="contact-email"
-                      className="block text-xs font-semibold text-foreground"
-                    >
-                      Email Address <span className="text-red-600">*</span>
-                    </label>
+                {/* Your Email */}
+                <div className="flex flex-col gap-2">
+                  <label
+                    htmlFor="contact-email"
+                    className="text-sm font-medium text-body"
+                  >
+                    Your Email <span className="text-[#e7000b]">*</span>
+                  </label>
+                  <div
+                    className={`flex items-center gap-2.5 rounded-[8px] border bg-surface px-4 py-3 transition focus-within:ring-2 ${
+                      errors.email
+                        ? "border-error-border focus-within:ring-error-border/20"
+                        : "border-border-input focus-within:border-focus-ring focus-within:ring-focus-ring/25"
+                    }`}
+                  >
+                    <Image
+                      src="/contact/icon-mail.svg"
+                      alt=""
+                      width={24}
+                      height={24}
+                      className="size-6 shrink-0"
+                    />
                     <input
                       id="contact-email"
                       name="email"
@@ -464,231 +411,172 @@ export function ContactSection() {
                       required
                       autoComplete="email"
                       maxLength={CONTACT_FIELD_LIMITS.email}
-                      placeholder="you@institution.edu"
+                      placeholder="Personal or work email"
                       value={payload.email}
                       disabled={isLoading}
                       aria-invalid={Boolean(errors.email)}
-                      aria-describedby={
-                        errors.email ? "contact-email-error" : undefined
-                      }
                       onChange={(e) =>
                         handleFieldChange("email", e.target.value)
                       }
-                      className={`mt-1.5 w-full rounded-xl border bg-surface px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted/70 transition focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-65 ${
-                        errors.email
-                          ? "border-red-500 focus:border-red-600 focus:ring-red-500/20"
-                          : "border-border-subtle focus:border-brand-green focus:ring-brand-green/20"
-                      }`}
+                      className="w-full bg-transparent text-sm font-medium text-foreground placeholder:text-muted focus:outline-none"
                     />
-                    {errors.email && (
-                      <p
-                        id="contact-email-error"
-                        role="alert"
-                        className="mt-1 text-xs text-red-600"
-                      >
-                        {errors.email}
-                      </p>
-                    )}
                   </div>
+                  {errors.email && (
+                    <p role="alert" className="text-xs font-medium text-error-text">
+                      {errors.email}
+                    </p>
+                  )}
+                </div>
 
-                  {/* Service Category */}
-                  <div>
-                    <label
-                      htmlFor="contact-service"
-                      className="block text-xs font-semibold text-foreground"
-                    >
-                      Service Needed <span className="text-red-600">*</span>
-                    </label>
+                {/* Consultation Format */}
+                <div className="flex flex-col gap-2">
+                  <label
+                    htmlFor="contact-service"
+                    className="text-sm font-medium text-body"
+                  >
+                    Consultation Format
+                  </label>
+                  <div className="relative flex items-center gap-2.5 rounded-[8px] border border-border-input bg-surface px-4 py-3 transition focus-within:border-focus-ring focus-within:ring-2 focus-within:ring-focus-ring/25">
+                    <Image
+                      src="/contact/icon-align.svg"
+                      alt=""
+                      width={24}
+                      height={24}
+                      className="size-6 shrink-0"
+                    />
                     <select
                       id="contact-service"
                       name="service"
-                      required
                       value={payload.service}
                       disabled={isLoading}
-                      aria-invalid={Boolean(errors.service)}
-                      aria-describedby={
-                        errors.service ? "contact-service-error" : undefined
-                      }
                       onChange={(e) =>
                         handleFieldChange("service", e.target.value)
                       }
-                      className={`mt-1.5 w-full rounded-xl border bg-surface px-3.5 py-2.5 text-sm text-foreground transition focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-65 ${
-                        errors.service
-                          ? "border-red-500 focus:border-red-600 focus:ring-red-500/20"
-                          : "border-border-subtle focus:border-brand-green focus:ring-brand-green/20"
-                      }`}
+                      className="w-full appearance-none bg-transparent pr-6 text-sm font-bold text-body focus:outline-none"
                     >
-                      <option value="">Select a category...</option>
+                      <option value="">Not sure yet</option>
                       {SERVICE_OPTIONS.map((option) => (
                         <option key={option} value={option}>
                           {option}
                         </option>
                       ))}
                     </select>
-                    {errors.service && (
-                      <p
-                        id="contact-service-error"
-                        role="alert"
-                        className="mt-1 text-xs text-red-600"
-                      >
-                        {errors.service}
-                      </p>
-                    )}
+                    <Image
+                      src="/contact/icon-chevron-down.svg"
+                      alt=""
+                      width={24}
+                      height={24}
+                      className="pointer-events-none absolute right-4 size-6"
+                    />
                   </div>
                 </div>
 
-                {/* Message */}
-                <div className="mt-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <label
-                      htmlFor="contact-message"
-                      className="block text-xs font-semibold text-foreground"
-                    >
-                      Inquiry Details <span className="text-red-600">*</span>
-                    </label>
-                    <span className="text-[11px] text-muted">
-                      {payload.message.length}/{CONTACT_FIELD_LIMITS.message}
-                    </span>
+                {/* Message (optional) */}
+                <div className="flex flex-col gap-2">
+                  <label
+                    htmlFor="contact-message"
+                    className="text-sm font-medium text-body"
+                  >
+                    Message (optional)
+                  </label>
+                  <div className="flex items-start gap-2.5 rounded-[8px] border border-border-input bg-surface px-4 py-3 transition focus-within:border-focus-ring focus-within:ring-2 focus-within:ring-focus-ring/25">
+                    <Image
+                      src="/contact/icon-message.svg"
+                      alt=""
+                      width={24}
+                      height={24}
+                      className="mt-0.5 size-6 shrink-0"
+                    />
+                    <textarea
+                      id="contact-message"
+                      name="message"
+                      rows={3}
+                      maxLength={CONTACT_FIELD_LIMITS.message}
+                      placeholder='e.g. "I&apos;m a beginner and want to speak confidently."'
+                      value={payload.message}
+                      disabled={isLoading}
+                      onChange={(e) =>
+                        handleFieldChange("message", e.target.value)
+                      }
+                      className="w-full resize-none bg-transparent text-sm font-medium text-foreground placeholder:text-muted focus:outline-none"
+                    />
                   </div>
-                  <textarea
-                    id="contact-message"
-                    name="message"
-                    rows={4}
+                  <p className="text-sm italic text-body">
+                    fields marked with an asterisk (
+                    <span className="font-medium text-[#e7000b]">*</span>) are
                     required
-                    maxLength={CONTACT_FIELD_LIMITS.message}
-                    placeholder="Share your goals, participant count, preferred schedule, or event details..."
-                    value={payload.message}
-                    disabled={isLoading}
-                    aria-invalid={Boolean(errors.message)}
-                    aria-describedby={
-                      errors.message ? "contact-message-error" : undefined
-                    }
-                    onChange={(e) =>
-                      handleFieldChange("message", e.target.value)
-                    }
-                    className={`mt-1.5 w-full resize-y rounded-xl border bg-surface px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted/70 transition focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-65 ${
-                      errors.message
-                        ? "border-red-500 focus:border-red-600 focus:ring-red-500/20"
-                        : "border-border-subtle focus:border-brand-green focus:ring-brand-green/20"
-                    }`}
-                  />
-                  {errors.message && (
-                    <p
-                      id="contact-message-error"
-                      role="alert"
-                      className="mt-1 text-xs text-red-600"
-                    >
-                      {errors.message}
-                    </p>
-                  )}
-                </div>
-
-                {/* Status Banners (Error / Success) */}
-                {status.state === "error" && (
-                  <div
-                    role="alert"
-                    className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800"
-                  >
-                    <p className="font-medium">{status.message}</p>
-                    {(status.fallbackMailtoHref || status.fallbackDraftText) && (
-                      <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                        {status.fallbackMailtoHref && (
-                          <a
-                            href={status.fallbackMailtoHref}
-                            className="inline-flex items-center rounded-full bg-red-700 px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-red-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
-                          >
-                            Send via Email App Instead
-                          </a>
-                        )}
-                        {status.fallbackDraftText && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleCopyText("draft", status.fallbackDraftText!)
-                            }
-                            className="inline-flex items-center rounded-full border border-red-300 bg-white px-4 py-1.5 text-xs font-semibold text-red-800 transition hover:bg-red-100/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
-                          >
-                            {copiedTarget === "draft"
-                              ? "Draft Copied"
-                              : "Copy Pre-filled Draft"}
-                          </button>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                {status.state === "success" && (
-                  <div
-                    role="status"
-                    aria-live="polite"
-                    className="mt-4 rounded-xl border border-brand-green/40 bg-surface-tint px-4 py-3.5 text-xs text-foreground"
-                  >
-                    <p className="font-semibold text-brand-green-dark">
-                      {status.mode === "mailto"
-                        ? "Pre-filled Email Draft Ready"
-                        : "Inquiry Sent"}
-                    </p>
-                    <p className="mt-1 leading-relaxed text-muted">
-                      {status.message}
-                    </p>
-
-                    <div className="mt-3 flex flex-wrap items-center gap-2">
-                      {status.mailtoHref && (
-                        <a
-                          href={status.mailtoHref}
-                          className="inline-flex items-center rounded-full bg-brand-green-dark px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-green focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green-dark"
-                        >
-                          Open Email App Again
-                        </a>
-                      )}
-                      {status.draftText && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleCopyText("draft", status.draftText!)
-                          }
-                          className="inline-flex items-center rounded-full border border-border-subtle bg-surface px-4 py-1.5 text-xs font-semibold text-foreground transition hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-green"
-                        >
-                          {copiedTarget === "draft"
-                            ? "Draft Copied"
-                            : "Copy Pre-filled Draft"}
-                        </button>
-                      )}
-                      <button
-                        type="button"
-                        onClick={handleReset}
-                        className="inline-flex items-center rounded-full px-3 py-1.5 text-xs font-medium text-muted underline-offset-4 hover:text-foreground hover:underline"
-                      >
-                        {status.mode === "live"
-                          ? "Send Another Inquiry"
-                          : "Reset Form"}
-                      </button>
-                    </div>
-                  </div>
-                )}
-
-                {/* Submit Action & Privacy Note */}
-                <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <button
-                    type="submit"
-                    disabled={isLoading}
-                    className="btn-cta-blue inline-flex w-full items-center justify-center rounded-[40px] px-7 py-3 text-sm font-semibold shadow-sm transition disabled:cursor-not-allowed disabled:opacity-65 sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#155DFC]"
-                  >
-                    {isLoading
-                      ? "Sending Inquiry..."
-                      : CONTACT_CONFIG.mode === "mailto"
-                        ? "Send Inquiry via Email"
-                        : CONTACT_SECTION_CONTENT.ctaLabel}
-                  </button>
-
-                  <p className="text-[11px] leading-relaxed text-muted sm:max-w-xs sm:text-right">
-                    Your details are used solely to respond to your Astralic
-                    Lingua service inquiry.
                   </p>
                 </div>
-              </form>
-            </div>
+              </div>
+
+              {status.state === "error" && (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-error-border bg-error-tint px-4 py-3 text-xs text-error-text"
+                >
+                  <p className="font-semibold">{status.message}</p>
+                  {status.fallbackMailtoHref && (
+                    <a
+                      href={status.fallbackMailtoHref}
+                      className="mt-2 inline-flex items-center rounded-full bg-error-border px-4 py-1.5 text-xs font-semibold text-white"
+                    >
+                      Send via Email App Instead
+                    </a>
+                  )}
+                </div>
+              )}
+
+              {status.state === "success" && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="rounded-xl border border-success-border bg-success-tint px-4 py-3.5 text-xs text-success-text"
+                >
+                  <p className="font-semibold">
+                    {status.mode === "mailto"
+                      ? "Pre-filled Email Draft Ready"
+                      : "Your message has been sent."}
+                  </p>
+                  <p className="mt-1 leading-relaxed">{status.message}</p>
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    {status.mailtoHref && (
+                      <a
+                        href={status.mailtoHref}
+                        className="btn-cta-blue inline-flex items-center rounded-full px-4 py-1.5 text-xs font-semibold"
+                      >
+                        Open Email App Again
+                      </a>
+                    )}
+                    {status.draftText && (
+                      <button
+                        type="button"
+                        onClick={() => handleCopyDraft(status.draftText!)}
+                        className="inline-flex items-center rounded-full border border-border-subtle bg-surface px-4 py-1.5 text-xs font-semibold text-foreground"
+                      >
+                        {copiedDraft ? "Draft Copied" : "Copy Pre-filled Draft"}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={handleReset}
+                      className="px-2 py-1 text-xs font-medium text-muted underline"
+                    >
+                      Reset
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              <div className="flex justify-end">
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="btn-cta-blue inline-flex w-full items-center justify-center rounded-[40px] border border-[#8ec5ff] px-6 py-3 text-base font-bold text-[#fffaed] drop-shadow-[0px_3px_1.75px_rgba(21,93,252,0.12)] transition disabled:opacity-65 sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring"
+                >
+                  {isLoading ? "Sending..." : "Request Consultation"}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       </div>
