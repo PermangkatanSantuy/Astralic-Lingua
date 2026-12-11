@@ -1,5 +1,5 @@
 export type NavLinkItem = {
-  id: "overview" | "expertise" | "benefits" | "contact";
+  id: "overview" | "benefits" | "formats" | "contact";
   label: string;
   href: `#${string}`;
 };
@@ -58,8 +58,8 @@ export const SITE_METADATA = {
 
 export const NAV_LINKS: NavLinkItem[] = [
   { id: "overview", label: "Overview", href: "#overview" },
-  { id: "expertise", label: "Expertise", href: "#expertise" },
   { id: "benefits", label: "Benefits", href: "#benefits" },
+  { id: "formats", label: "Formats", href: "#formats" },
   { id: "contact", label: "Contact Us", href: "#contact" },
 ];
 
@@ -68,7 +68,9 @@ export const HERO_CONTENT = {
   badgeText: "Coach that teach you, live",
   headlinePrefix: "Find the Most Suitable",
   headlineAccent: "English Mentor",
-  headlineSuffix: "for Your Institution",
+  headlineSuffix: "for You.",
+  subtitle:
+    "Sessions of 1-3 hours, planned around your level. No experience needed. Your first consultation is free.",
   leftBlurb:
     "We provide you the best suitable talent you need specifically at English mentorship from private sessions to institutional level.",
   rightBlurb:
@@ -88,76 +90,59 @@ export const CLIENT_LOGOS = [
 
 export const EXPERTISE_STATS = [
   {
-    value: "80+",
-    label: "People",
-    sublabel: "IELTS Score Increased",
+    value: "1 to 40",
+    label: "Learners",
+    sublabel: "from 1:1 to 40 people, up to You.",
   },
   {
-    value: "100+",
-    label: "People",
-    sublabel: "TOEFL ITP Score Increased",
+    value: "1-3",
+    label: "Hours",
+    sublabel: "per Session.",
   },
   {
-    value: "64+",
-    label: "Sessions",
-    sublabel: "Completed",
+    value: "FREE",
+    label: "First consultation",
+    sublabel: "online, with Us.",
   },
 ] as const;
 
 export const EXPERTISE_CONTENT = {
-  headlineAccent: "PERSONALISED",
-  headlineRest: "TRAINING BY MENTOR ACROSS THE FULL SPECTRUM OF ENGLISH",
-  sectionTitle: "Our Expertise",
+  headlineAccent: "Personalised",
+  headlineRest: "Live English Mentoring, Built Around You.",
+  sectionTitle: "Formats",
   sectionSubtitle:
     "We help you to increase your English Skills Proficiency. Skillful. Fluent. Professional.",
   categories: [
     {
-      id: "education",
-      title: "Education",
-      tags: [
-        "Private Tutor",
-        "English Camp",
-        "English Class",
-        "English Test",
-        "Placement Test",
-      ],
-      description: "Academic growth and skill development.",
+      id: "one-to-one",
+      title: "One-to-One",
+      image: "/formats/one-to-one.png",
+      tags: ["1 Learner", "English Camp", "English Class"],
+      description: "Your mentor's full attention, shaped around your level.",
       featured: true,
     },
     {
-      id: "professional",
-      title: "Professional",
-      tags: [
-        "Translation",
-        "Proofreading",
-        "Content Writing",
-        "Business English",
-      ],
-      description: "High-quality editorial and corporate communication.",
+      id: "small-group",
+      title: "Small Group",
+      image: "/formats/small-group.png",
+      tags: ["2-5 Learners", "Your own Pace", "Lots of speaking"],
+      description: "Learn alongside others and still get personal attention.",
     },
     {
-      id: "event",
-      title: "Event",
-      tags: [
-        "Master of Ceremony",
-        "Moderator",
-        "Speaking Partner",
-        "Event Support",
-      ],
-      description: "Confident, fluent talent for live engagement.",
+      id: "class",
+      title: "Class",
+      image: "/formats/class.png",
+      tags: ["5-10 Learners", "Structured", "Some speaking time"],
+      description: "Follow a structured lesson together with your classmates.",
     },
     {
-      id: "institutional",
-      title: "Institutional",
-      tags: [
-        "Corporate Training",
-        "Workshop",
-        "Seminar",
-        "English Program",
-      ],
-      description: "Comprehensive upskilling for teams and institutions.",
+      id: "large-class",
+      title: "Large Class",
+      image: "/formats/large-class.png",
+      tags: ["10-40 Learners", "Classroom", "Less speaking time"],
+      description: "Learn the basics step by step with a large group.",
     },
-  ] satisfies ExpertiseCategory[],
+  ] satisfies (ExpertiseCategory & { image: string })[],
 } as const;
 
 export const BENEFITS_CONTENT = {
@@ -166,59 +151,56 @@ export const BENEFITS_CONTENT = {
     "We help you to increase your English Skills Proficiency. Skillful. Fluent. Professional.",
   items: [
     {
-      id: "proficiency",
-      title: "Increased Proficiency",
+      id: "understand",
+      title: "Understand what You need",
       summary:
-        "Structured mentorship matched to your target goals, level, and timeline.",
+        "Structured reading and vocabulary guidance matched to your level.",
       bullets: [
-        "We provide you suitable mentor for your needs",
-        "We can check our talents (mentors), or we pick it for you",
-        "Specific materials to fit your issue in English",
-        "English practice, live",
-        "Improve your scores in certifications such as TOEFL ITP, IELTS, etc",
-        "Improvement Guarantee: tailored follow-up support if targets fall short",
+        "Read texts chosen for beginners.",
+        "Learn the words that appear most often.",
+        "Build the habit of reading in English.",
       ],
-      highlightMetric: "Goal-Matched",
-      highlightCaption: "Personalised curriculum & verified Astralic mentors",
+      highlightMetric: "Reading & Vocab",
+      highlightCaption: "Chosen texts & high-frequency words for your level",
     },
     {
-      id: "reading",
-      title: "Reading Comprehension",
+      id: "speak",
+      title: "Speak without freezing",
       summary:
-        "Master academic texts, test passages, and business documents with clarity.",
+        "Build real-world speaking fluency with supportive live coaching.",
       bullets: [
-        "Skimming, scanning, and inference strategies for TOEFL/IELTS",
-        "Academic paper & workplace document comprehension drills",
-        "Guided vocabulary expansion in real context",
+        "Practice real conversations with live mentor feedback.",
+        "Build vocabulary and sentence flow step by step.",
+        "Gain confidence for presentations, classes, and meetings.",
       ],
-      highlightMetric: "Academic & Test",
-      highlightCaption: "Faster comprehension with targeted passage feedback",
+      highlightMetric: "Live Speaking",
+      highlightCaption: "Interactive sessions with real-time mentor feedback",
     },
     {
-      id: "speaking",
-      title: "Speaking Fluency",
+      id: "follow",
+      title: "Follow what you hear",
       summary:
-        "Build real-world confidence for interviews, presentations, and live events.",
+        "Train ear accuracy across accents, pacing, and live discussions.",
       bullets: [
-        "Interactive 1-on-1 or small-group speaking sessions",
-        "Pronunciation, pacing, and public speaking coaching",
-        "Real-time feedback from experienced bilingual MCs & speakers",
+        "Train listening comprehension with guided audio and live speech.",
+        "Catch key ideas and natural pacing without getting lost.",
+        "Improve pronunciation and active listening together.",
       ],
-      highlightMetric: "Live Practice",
-      highlightCaption: "Confident delivery for meetings, classes, and stages",
+      highlightMetric: "Active Listening",
+      highlightCaption: "Clear comprehension across natural English pacing",
     },
     {
-      id: "listening",
-      title: "Listening Precisely",
+      id: "plan",
+      title: "Start with a clear plan",
       summary:
-        "Train ear accuracy across accents, lectures, and fast-paced discussions.",
+        "Begin with a free consultation and a roadmap built around your goals.",
       bullets: [
-        "Note-taking techniques for seminars and listening sections",
-        "Exposure to varied international English accents",
-        "Practical comprehension exercises for real conversations",
+        "Get a structured roadmap tailored to your current level.",
+        "Track steady progress across 1-3 hour focused sessions.",
+        "Begin with a free online consultation to set your goals.",
       ],
-      highlightMetric: "Active Ear",
-      highlightCaption: "Catch key details accurately in live & recorded audio",
+      highlightMetric: "Clear Roadmap",
+      highlightCaption: "Free online consultation and tailored study path",
     },
   ] satisfies BenefitItem[],
 } as const;
