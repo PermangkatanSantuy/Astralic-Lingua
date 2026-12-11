@@ -109,6 +109,10 @@ export function ContactSection() {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
+    if (isSubmittingRef.current || status.state === "loading") {
+      return;
+    }
+
     const effectivePayload: ContactFormPayload = {
       ...payload,
       service: payload.service || "Not sure yet",
@@ -172,7 +176,7 @@ export function ContactSection() {
           "Content-Type": "application/json",
           Accept: "application/json",
         },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(effectivePayload),
       });
 
       let data: ContactApiResponse | null = null;
@@ -314,20 +318,21 @@ export function ContactSection() {
               noValidate
               className="flex w-full flex-col gap-6 py-2 lg:px-6"
             >
-              {/* Anti-spam honeypot */}
+              {/* Anti-spam honeypot (non-autofillable DOM attributes, mapped to companyWebsite) */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden"
               >
-                <label htmlFor="contact-company-website">
-                  Company Website
-                </label>
+                <label htmlFor="contact-ref-code">Leave this field empty</label>
                 <input
-                  id="contact-company-website"
-                  name="companyWebsite"
+                  id="contact-ref-code"
+                  name="contactRefCode"
                   type="text"
                   tabIndex={-1}
-                  autoComplete="off"
+                  autoComplete="new-password"
+                  data-lpignore="true"
+                  data-1p-ignore="true"
+                  disabled={isLoading}
                   value={payload.companyWebsite ?? ""}
                   onChange={(e) =>
                     handleFieldChange("companyWebsite", e.target.value)
@@ -436,7 +441,13 @@ export function ContactSection() {
                   >
                     Consultation Format
                   </label>
-                  <div className="relative flex items-center gap-2.5 rounded-[8px] border border-border-input bg-surface px-4 py-3 transition focus-within:border-focus-ring focus-within:ring-2 focus-within:ring-focus-ring/25">
+                  <div
+                    className={`relative flex items-center gap-2.5 rounded-[8px] border bg-surface px-4 py-3 transition focus-within:ring-2 ${
+                      errors.service
+                        ? "border-error-border focus-within:ring-error-border/20"
+                        : "border-border-input focus-within:border-focus-ring focus-within:ring-focus-ring/25"
+                    }`}
+                  >
                     <Image
                       src="/contact/icon-align.svg"
                       alt=""
@@ -449,6 +460,7 @@ export function ContactSection() {
                       name="service"
                       value={payload.service}
                       disabled={isLoading}
+                      aria-invalid={Boolean(errors.service)}
                       onChange={(e) =>
                         handleFieldChange("service", e.target.value)
                       }
@@ -469,6 +481,11 @@ export function ContactSection() {
                       className="pointer-events-none absolute right-4 size-6"
                     />
                   </div>
+                  {errors.service && (
+                    <p role="alert" className="text-xs font-medium text-error-text">
+                      {errors.service}
+                    </p>
+                  )}
                 </div>
 
                 {/* Message (optional) */}
@@ -479,7 +496,13 @@ export function ContactSection() {
                   >
                     Message (optional)
                   </label>
-                  <div className="flex items-start gap-2.5 rounded-[8px] border border-border-input bg-surface px-4 py-3 transition focus-within:border-focus-ring focus-within:ring-2 focus-within:ring-focus-ring/25">
+                  <div
+                    className={`flex items-start gap-2.5 rounded-[8px] border bg-surface px-4 py-3 transition focus-within:ring-2 ${
+                      errors.message
+                        ? "border-error-border focus-within:ring-error-border/20"
+                        : "border-border-input focus-within:border-focus-ring focus-within:ring-focus-ring/25"
+                    }`}
+                  >
                     <Image
                       src="/contact/icon-message.svg"
                       alt=""
@@ -495,12 +518,18 @@ export function ContactSection() {
                       placeholder='e.g. "I&apos;m a beginner and want to speak confidently."'
                       value={payload.message}
                       disabled={isLoading}
+                      aria-invalid={Boolean(errors.message)}
                       onChange={(e) =>
                         handleFieldChange("message", e.target.value)
                       }
                       className="w-full resize-none bg-transparent text-sm font-medium text-foreground placeholder:text-muted focus:outline-none"
                     />
                   </div>
+                  {errors.message && (
+                    <p role="alert" className="text-xs font-medium text-error-text">
+                      {errors.message}
+                    </p>
+                  )}
                   <p className="text-sm italic text-body">
                     fields marked with an asterisk (
                     <span className="font-medium text-[#e7000b]">*</span>) are
