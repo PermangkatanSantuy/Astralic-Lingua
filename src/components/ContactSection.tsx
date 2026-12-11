@@ -550,10 +550,12 @@ export function ContactSection() {
                     {status.draftText && (
                       <button
                         type="button"
-                        onClick={() => handleCopyDraft(status.draftText!)}
+                        onClick={() => handleCopyText("draft", status.draftText!)}
                         className="inline-flex items-center rounded-full border border-border-subtle bg-surface px-4 py-1.5 text-xs font-semibold text-foreground"
                       >
-                        {copiedDraft ? "Draft Copied" : "Copy Pre-filled Draft"}
+                        {copiedTarget === "draft"
+                          ? "Draft Copied"
+                          : "Copy Pre-filled Draft"}
                       </button>
                     )}
                     <button
