@@ -1,11 +1,8 @@
 "use client";
 
-import { useMemo, useRef, useState, type FormEvent } from "react";
-import {
-  CONTACT_CONFIG,
-  CONTACT_SECTION_CONTENT,
-  EXPERTISE_CONTENT,
-} from "@/content/landing";
+import Image from "next/image";
+import { useRef, useState, type FormEvent, useMemo } from "react";
+import { CONTACT_CONFIG, EXPERTISE_CONTENT } from "@/content/landing";
 import {
   buildMailtoContent,
   buildMailtoHref,
@@ -457,7 +454,8 @@ export function ContactSection() {
                       }
                       className="w-full appearance-none bg-transparent pr-6 text-sm font-bold text-body focus:outline-none"
                     >
-                      {FORMAT_OPTIONS.map((option) => (
+                      <option value="">Not sure yet</option>
+                      {SERVICE_OPTIONS.map((option) => (
                         <option key={option} value={option}>
                           {option}
                         </option>
