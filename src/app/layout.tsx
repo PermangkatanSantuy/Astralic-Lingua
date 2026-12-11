@@ -1,24 +1,11 @@
 import type { Metadata } from "next";
-import { JetBrains_Mono } from "next/font/google";
-import localFont from "next/font/local";
+import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { SITE_METADATA } from "@/content/landing";
 import "./globals.css";
 
-const satoshi = localFont({
-  src: [
-    {
-      path: "./fonts/Satoshi-Variable.woff2",
-      style: "normal",
-      weight: "300 900",
-    },
-    {
-      path: "./fonts/Satoshi-VariableItalic.woff2",
-      style: "italic",
-      weight: "300 900",
-    },
-  ],
-  variable: "--font-satoshi",
-  display: "swap",
+const plusJakartaSans = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
+  subsets: ["latin"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -60,9 +47,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${satoshi.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${plusJakartaSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-background text-foreground selection:bg-primary/15 selection:text-foreground">
+      <body className="min-h-full flex flex-col bg-background text-foreground selection:bg-brand-green-soft selection:text-foreground">
         {children}
       </body>
     </html>
