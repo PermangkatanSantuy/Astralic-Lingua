@@ -1,8 +1,11 @@
 "use client";
 
-import Image from "next/image";
-import { useState, type FormEvent } from "react";
-import { CONTACT_CONFIG, EXPERTISE_CONTENT } from "@/content/landing";
+import { useMemo, useRef, useState, type FormEvent } from "react";
+import {
+  CONTACT_CONFIG,
+  CONTACT_SECTION_CONTENT,
+  EXPERTISE_CONTENT,
+} from "@/content/landing";
 import {
   buildMailtoContent,
   buildMailtoHref,
@@ -27,20 +30,21 @@ type SubmitStatus =
       state: "error";
       message: string;
       fallbackMailtoHref?: string;
+      fallbackDraftText?: string;
     };
 
 const INITIAL_PAYLOAD: ContactFormPayload = {
   name: "",
   organization: "",
   email: "",
-  service: "Not sure yet",
+  service: "",
   message: "",
   companyWebsite: "",
 };
 
-const FORMAT_OPTIONS = [
-  "Not sure yet",
+const SERVICE_OPTIONS = [
   ...EXPERTISE_CONTENT.categories.map((category) => category.title),
+  "Other / Custom Program",
 ];
 
 function triggerMailtoLink(href: string) {
@@ -61,8 +65,10 @@ export function ContactSection() {
   const [payload, setPayload] = useState<ContactFormPayload>(INITIAL_PAYLOAD);
   const [errors, setErrors] = useState<ContactValidationErrors>({});
   const [status, setStatus] = useState<SubmitStatus>({ state: "idle" });
-  const [copiedDraft, setCopiedDraft] = useState(false);
+  const [copiedTarget, setCopiedTarget] = useState<"email" | "draft" | null>(null);
+  const isSubmittingRef = useRef(false);
 
+  const quickMailtoHref = useMemo(() => buildMailtoHref(), []);
   const isLoading = status.state === "loading";
 
   const handleFieldChange = (
@@ -77,18 +83,23 @@ export function ContactSection() {
         return next;
       });
     }
-    if (status.state === "error") {
+    if (
+      field !== "companyWebsite" &&
+      (status.state === "error" || status.state === "success")
+    ) {
       setStatus({ state: "idle" });
     }
   };
 
-  const handleCopyDraft = async (text: string) => {
+  const handleCopyText = async (target: "email" | "draft", text: string) => {
     try {
       await navigator.clipboard.writeText(text);
-      setCopiedDraft(true);
-      window.setTimeout(() => setCopiedDraft(false), 2500);
+      setCopiedTarget(target);
+      window.setTimeout(() => {
+        setCopiedTarget((current) => (current === target ? null : current));
+      }, 2500);
     } catch {
-      // Clipboard API may be unavailable on restricted browsers.
+      // Clipboard API may be unavailable on non-HTTPS or restricted browsers.
     }
   };
 
@@ -136,24 +147,35 @@ export function ContactSection() {
       return;
     }
 
+    // Optional local UX check mode ("mock").
     if (CONTACT_CONFIG.mode === "mock") {
+      isSubmittingRef.current = true;
       setStatus({ state: "loading" });
-      await new Promise((resolve) => window.setTimeout(resolve, 600));
-      setStatus({
-        state: "success",
-        mode: "mock",
-        message:
-          "Mock submission succeeded. Switch mode to mailto or live for real delivery.",
-      });
+      try {
+        await new Promise((resolve) => window.setTimeout(resolve, 600));
+        setStatus({
+          state: "success",
+          mode: "mock",
+          message:
+            "Mock submission succeeded. Switch mode to mailto or live for real delivery.",
+        });
+      } finally {
+        isSubmittingRef.current = false;
+      }
       return;
     }
 
+    // Upside live path ("live"): POST /api/contact with mailto: fallback on server/quota error (R-02).
+    isSubmittingRef.current = true;
     setStatus({ state: "loading" });
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(effectivePayload),
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify(payload),
       });
 
       let data: ContactApiResponse | null = null;
@@ -175,13 +197,41 @@ export function ContactSection() {
         return;
       }
 
-      if (response.status === 400 && data?.fields) {
-        setErrors(data.fields);
+      if (response.status === 400) {
+        const serverFieldErrors =
+          data?.fields && Object.keys(data.fields).length > 0
+            ? data.fields
+            : null;
+        if (serverFieldErrors) {
+          setErrors(serverFieldErrors);
+          setStatus({
+            state: "error",
+            message:
+              data?.message ||
+              "Please check the highlighted fields and try again.",
+          });
+          return;
+        }
+
         setStatus({
           state: "error",
           message:
-            data.message ||
-            "Please check the highlighted fields and try again.",
+            data?.message ||
+            "Please review your inquiry details and try again, or send via your email app.",
+          fallbackMailtoHref: mailtoHref,
+          fallbackDraftText: draftText,
+        });
+        return;
+      }
+
+      if (response.status === 429) {
+        setStatus({
+          state: "error",
+          message:
+            data?.message ||
+            "Too many requests right now. Please wait a moment or send your inquiry via email.",
+          fallbackMailtoHref: mailtoHref,
+          fallbackDraftText: draftText,
         });
         return;
       }
@@ -190,16 +240,20 @@ export function ContactSection() {
         state: "error",
         message:
           data?.message ||
-          "We could not deliver your request right now. Please use the direct email option below.",
+          "We could not deliver your inquiry right now. Please use the direct email option below.",
         fallbackMailtoHref: mailtoHref,
+        fallbackDraftText: draftText,
       });
     } catch {
       setStatus({
         state: "error",
         message:
-          "Network error while sending your request. You can still send it directly via your email app.",
+          "Network error while sending your inquiry. You can still send it directly via your email app.",
         fallbackMailtoHref: mailtoHref,
+        fallbackDraftText: draftText,
       });
+    } finally {
+      isSubmittingRef.current = false;
     }
   };
 

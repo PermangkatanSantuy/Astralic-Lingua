@@ -45,18 +45,23 @@ export const CONTACT_FIELD_LIMITS = {
   message: 1000,
 } as const;
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL_PATTERN =
+  /^[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-zA-Z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+(?:[a-zA-Z]{2,63}|xn--[a-zA-Z0-9]{2,59})$/;
 
-/** Validates contact form fields on the client before mailto/API submission. */
+function readTrimmedString(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+/** Validates contact form fields shared by client forms and server API validation. */
 export function validateContactPayload(
   payload: ContactFormPayload
 ): ContactValidationErrors {
   const errors: ContactValidationErrors = {};
-  const name = payload.name.trim();
-  const organization = payload.organization.trim();
-  const email = payload.email.trim();
-  const service = payload.service.trim();
-  const message = payload.message.trim();
+  const name = readTrimmedString(payload.name);
+  const organization = readTrimmedString(payload.organization);
+  const email = readTrimmedString(payload.email);
+  const service = readTrimmedString(payload.service);
+  const message = readTrimmedString(payload.message);
 
   if (!name || name.length < 2) {
     errors.name = "Please enter your name (at least 2 characters).";
@@ -74,6 +79,8 @@ export function validateContactPayload(
 
   if (!service) {
     errors.service = "Please choose a service category.";
+  } else if (service.length > CONTACT_FIELD_LIMITS.service) {
+    errors.service = `Service must be ${CONTACT_FIELD_LIMITS.service} characters or fewer.`;
   }
 
   if (!message || message.length < 10) {
