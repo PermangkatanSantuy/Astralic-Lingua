@@ -1,4 +1,5 @@
 import {
+  CONTACT_FIELD_LIMITS,
   validateContactPayload,
   type ContactFormPayload,
   type ContactValidationErrors,
@@ -6,6 +7,8 @@ import {
 
 /** Generous upper bound for JSON contact body to prevent oversized payloads while allowing field-level length errors. */
 export const MAX_CONTACT_BODY_BYTES = 32 * 1024;
+/** Maximum accepted length for the optional honeypot field before treating the payload as malformed. */
+export const MAX_HONEYPOT_LENGTH = 254;
 
 export type SanitizedContactPayload = {
   name: string;
@@ -27,6 +30,8 @@ export type ContactValidationResult =
 
 const HEADER_BREAK_PATTERN = /[\r\n\u2028\u2029]+/g;
 const CONTROL_CHAR_PATTERN = /[\u0000-\u001F\u007F-\u009F]/g;
+const UNSAFE_SINGLE_LINE_CHAR_PATTERN =
+  /[\u0000-\u0008\u000A-\u001F\u007F-\u009F\u2028\u2029]/;
 const UNSAFE_EMAIL_CHAR_PATTERN = /[\u0000-\u001F\u007F-\u009F\u2028\u2029<>]/;
 const MULTILINE_CONTROL_CHAR_PATTERN =
   /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/g;
@@ -72,10 +77,25 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+function isJsonContentType(contentTypeHeader: string | null): boolean {
+  if (!contentTypeHeader) {
+    return false;
+  }
+  const mediaType = contentTypeHeader.split(";")[0]?.trim().toLowerCase();
+  return mediaType === "application/json";
+}
+
 /** Safely parses a JSON object body from an incoming HTTP request. */
 export async function parseContactRequestBody(
   request: Request
 ): Promise<ContactParseResult> {
+  if (!isJsonContentType(request.headers.get("content-type"))) {
+    return {
+      ok: false,
+      message: "Unsupported Content-Type. Expected application/json.",
+    };
+  }
+
   const contentLengthHeader = request.headers.get("content-length");
   if (contentLengthHeader) {
     const contentLength = Number(contentLengthHeader);
@@ -162,14 +182,65 @@ export function sanitizeAndValidateContactBody(
   const rawService = readStringField("service", "Service", true);
   const rawMessage = readStringField("message", "Message", true);
 
-  const rawCompanyWebsite =
-    typeof rawBody.companyWebsite === "string"
-      ? sanitizeHeaderField(rawBody.companyWebsite)
-      : "";
+  let hasInvalidHoneypot = false;
+  let companyWebsite = "";
 
-  // Reject raw emails containing CR/LF, control chars, or angle brackets before stripping.
-  if (rawEmail && UNSAFE_EMAIL_CHAR_PATTERN.test(rawEmail)) {
+  if (rawBody.companyWebsite !== undefined) {
+    if (typeof rawBody.companyWebsite !== "string") {
+      hasInvalidHoneypot = true;
+    } else if (
+      UNSAFE_SINGLE_LINE_CHAR_PATTERN.test(rawBody.companyWebsite) ||
+      rawBody.companyWebsite.trim().length > MAX_HONEYPOT_LENGTH
+    ) {
+      hasInvalidHoneypot = true;
+    } else {
+      companyWebsite = sanitizeHeaderField(rawBody.companyWebsite);
+    }
+  }
+
+  const singleLineChecks: Array<{
+    key: "name" | "organization" | "service";
+    raw: string;
+    label: string;
+    limit: number;
+  }> = [
+    { key: "name", raw: rawName, label: "Name", limit: CONTACT_FIELD_LIMITS.name },
+    {
+      key: "organization",
+      raw: rawOrganization,
+      label: "Organization",
+      limit: CONTACT_FIELD_LIMITS.organization,
+    },
+    {
+      key: "service",
+      raw: rawService,
+      label: "Service",
+      limit: CONTACT_FIELD_LIMITS.service,
+    },
+  ];
+
+  for (const field of singleLineChecks) {
+    if (!field.raw || fieldErrors[field.key]) {
+      continue;
+    }
+    if (UNSAFE_SINGLE_LINE_CHAR_PATTERN.test(field.raw)) {
+      fieldErrors[field.key] = `${field.label} contains invalid control characters.`;
+    } else if (field.raw.trim().length > field.limit) {
+      fieldErrors[field.key] = `${field.label} must be ${field.limit} characters or fewer.`;
+    }
+  }
+
+  // Reject raw emails containing CR/LF, control chars, angle brackets, or exceeding length before stripping.
+  if (
+    rawEmail &&
+    (UNSAFE_EMAIL_CHAR_PATTERN.test(rawEmail) ||
+      rawEmail.trim().length > CONTACT_FIELD_LIMITS.email)
+  ) {
     fieldErrors.email = "Please enter a valid email address.";
+  }
+
+  if (rawMessage && rawMessage.includes("\u0000")) {
+    fieldErrors.message = "Message contains invalid control characters.";
   }
 
   const sanitized: SanitizedContactPayload = {
@@ -178,7 +249,7 @@ export function sanitizeAndValidateContactBody(
     email: sanitizeHeaderField(rawEmail),
     service: sanitizeHeaderField(rawService),
     message: sanitizeMultilineField(rawMessage),
-    companyWebsite: rawCompanyWebsite,
+    companyWebsite,
   };
 
   const contractErrors = validateContactPayload(sanitized);
@@ -187,10 +258,13 @@ export function sanitizeAndValidateContactBody(
     ...fieldErrors,
   };
 
-  if (Object.keys(mergedErrors).length > 0) {
+  if (Object.keys(mergedErrors).length > 0 || hasInvalidHoneypot) {
     return {
       ok: false,
-      message: "Please review the highlighted fields and try again.",
+      message:
+        Object.keys(mergedErrors).length > 0
+          ? "Please review the highlighted fields and try again."
+          : "Invalid contact request payload.",
       fields: mergedErrors,
     };
   }
